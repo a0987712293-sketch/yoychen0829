@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>程暐佑｜八字命理與植物能量分析儀表板</title>
+  <!-- Google Fonts: 優雅襯線體與清晰無襯線體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js for Five Elements Radar Chart -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F9F6F0',
+            sand: '#F4EFE6',
+            sandDark: '#E6DEC8',
+            charcoal: '#2D3A2E',
+            inkLight: '#5F665E',
+            sage: '#7A8B74',
+            sageLight: '#E8EFEA',
+            terracotta: '#C07A57',
+            terracottaLight: '#F7EBE4',
+            mustard: '#D4A359',
+            mustardLight: '#F9F1E1',
+            waterBlue: '#5B8499',
+            waterLight: '#E6EFF3',
+            woodPlum: '#8C6D7E',
+            woodPlumLight: '#F2ECEF',
+          },
+          fontFamily: {
+            serif: ['"Noto Serif TC"', 'serif'],
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+          },
+          boxShadow: {
+            botanical: '0 8px 30px -6px rgba(122, 139, 116, 0.14), 0 2px 8px -2px rgba(45, 58, 46, 0.05)',
+            cardHover: '0 14px 36px -8px rgba(122, 139, 116, 0.22)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* 宣紙細微肌理與溫潤質感 */
+    body {
+      background-color: #F9F6F0;
+      color: #2D3A2E;
+      font-family: 'Noto Sans TC', sans-serif;
+      background-image: 
+        radial-gradient(rgba(122, 139, 116, 0.07) 1px, transparent 0),
+        radial-gradient(rgba(212, 163, 89, 0.05) 1px, transparent 0);
+      background-size: 32px 32px;
+      background-position: 0 0, 16px 16px;
+    }
+
+    .serif-title {
+      font-family: 'Noto Serif TC', serif;
+    }
+
+    /* 手繪感卡片微邊框 */
+    .botanical-card {
+      background: rgba(255, 253, 249, 0.92);
+      border: 1px solid #E6DEC8;
+      backdrop-filter: blur(6px);
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .botanical-card:hover {
+      border-color: #C5D3C9;
+    }
+
+    /* 四柱選中特效 */
+    .pillar-active {
+      border-color: #6B8E78 !important;
+      background: linear-gradient(180deg, #F4F8F5 0%, #FFFDF9 100%) !important;
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px -8px rgba(107, 142, 120, 0.25);
+    }
+
+    /* 羅盤旋轉微動畫 */
+    @keyframes slowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .compass-ring {
+      animation: slowSpin 90s linear infinite;
+      transform-origin: center;
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F4EFE6;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C4CEBE;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #6B8E78;
+    }
+
+    /* 籤詩翻轉淡入動畫 */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.45s ease-out forwards;
+    }
+
+    /* 手相掌紋熱點脈衝效果 */
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.85; }
+      70% { transform: scale(1.45); opacity: 0; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+    .palm-hotspot-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 2.4s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+    .palm-line-path {
+      transition: stroke-width 0.3s ease, filter 0.3s ease, opacity 0.3s ease;
+    }
+    .palm-line-active {
+      stroke-width: 4.5px !important;
+      filter: drop-shadow(0 0 6px rgba(192, 122, 87, 0.55));
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-sage/20 selection:text-charcoal pb-16">
+
+  <!-- 頂部背景植物插畫裝飾 (純 SVG 葉脈線條) -->
+  <div class="fixed top-0 left-0 w-64 h-64 pointer-events-none opacity-25 -z-10 overflow-hidden">
+    <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full text-sage">
+      <path d="M-10,180 C30,130 70,80 140,20" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M35,135 C20,105 25,75 50,55 C65,80 55,115 35,135 Z" stroke="currentColor" stroke-width="1" fill="#E8EFEA" fill-opacity="0.5"/>
+      <path d="M68,98 C95,95 120,105 135,125 C105,132 82,120 68,98 Z" stroke="currentColor" stroke-width="1" fill="#E8EFEA" fill-opacity="0.5"/>
+      <path d="M95,68 C80,45 88,20 110,10 C122,32 112,55 95,68 Z" stroke="currentColor" stroke-width="1" fill="#E8EFEA" fill-opacity="0.5"/>
+      <circle cx="155" cy="40" r="3" fill="#D4A359" opacity="0.6"/>
+      <circle cx="125" cy="145" r="2.5" fill="#C87D55" opacity="0.6"/>
+    </svg>
+  </div>
+
+  <div class="fixed bottom-0 right-0 w-72 h-72 pointer-events-none opacity-20 -z-10 overflow-hidden">
+    <svg viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full text-terracotta">
+      <circle cx="180" cy="180" r="110" stroke="currentColor" stroke-width="0.8" stroke-dasharray="4 4"/>
+      <circle cx="180" cy="180" r="80" stroke="#6B8E78" stroke-width="1"/>
+      <path d="M210,40 C170,90 140,140 110,210" stroke="#6B8E78" stroke-width="1.2"/>
+      <path d="M165,105 C140,95 125,105 120,125 C142,130 158,120 165,105 Z" stroke="#6B8E78" stroke-width="1" fill="#E8EFEA"/>
+    </svg>
+  </div>
+
+  <!-- 主容器 -->
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10">
+
+    <!-- 頂部個人命盤摘要列 -->
+    <header class="botanical-card rounded-3xl p-6 sm:p-8 shadow-botanical mb-6 relative overflow-hidden">
+      <!-- 右上角羅盤徽章裝飾 -->
+      <div class="hidden md:block absolute -right-10 -top-10 w-44 h-44 opacity-15 pointer-events-none">
+        <svg viewBox="0 0 120 120" fill="none" class="w-full h-full compass-ring text-sage">
+          <circle cx="60" cy="60" r="54" stroke="currentColor" stroke-width="1"/>
+          <circle cx="60" cy="60" r="42" stroke="currentColor" stroke-width="0.8" stroke-dasharray="3 3"/>
+          <polygon points="60,8 65,55 112,60 65,65 60,112 55,65 8,60 55,55" stroke="currentColor" stroke-width="0.8" fill="none"/>
+        </svg>
+      </div>
+
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sageLight text-sage text-xs font-medium tracking-wider mb-3">
+            <span class="w-2 h-2 rounded-full bg-sage animate-pulse"></span>
+            東方植物系 · 八字命理 × 掌紋手相能量儀表板
+          </div>
+          <h1 class="serif-title text-2xl sm:text-3xl lg:text-4xl font-bold text-charcoal tracking-tight">
+            程暐佑 <span class="text-base sm:text-lg font-normal text-inkLight ml-1">八字與掌紋雙軌命理圖譜</span>
+          </h1>
+          <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-inkLight">
+            <span class="inline-flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-sage" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              陽曆 1991年8月29日 未時 (13:00–15:00)
+            </span>
+            <span class="hidden sm:inline text-sandDark">|</span>
+            <span>農曆 辛未年七月二十日</span>
+            <span class="hidden sm:inline text-sandDark">|</span>
+            <span class="inline-flex items-center gap-1">
+              <svg class="w-4 h-4 text-terracotta" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              台灣台北（東經121.5°）
+            </span>
+          </div>
+        </div>
+
+        <!-- 日主與格局標籤區 -->
+        <div class="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end gap-3 bg-sand/70 px-5 py-4 rounded-2xl border border-sandDark/80">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-full bg-waterBlue text-white flex items-center justify-center serif-title font-bold text-lg shadow-sm">癸</span>
+            <div>
+              <div class="text-xs text-inkLight">本命元神 · 雙手掌型印證</div>
+              <div class="font-semibold text-charcoal text-sm sm:text-base">癸水元神 · 實幹木土型厚實掌</div>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-sage/15 text-sage border border-sage/30">殺印相生格</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-terracotta/15 text-terracotta border border-terracotta/30">雙手玉柱貫頂</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-mustard/20 text-charcoal border border-mustard/40">指丘實作厚繭</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 單頁式 App 導覽切換列 -->
+      <nav aria-label="功能模組切換" class="mt-7 pt-5 border-t border-sandDark/70 flex items-center gap-2 overflow-x-auto pb-1">
+        <button onclick="switchTab('all')" id="tab-all" class="nav-btn px-4 py-2 rounded-full text-sm font-medium transition-all whitespace-nowrap bg-sage text-white shadow-sm">
+          🌿 總覽全貌
+        </button>
+        <button onclick="switchTab('palm')" id="tab-palm" class="nav-btn px-4 py-2 rounded-full text-sm font-medium transition-all whitespace-nowrap bg-sand/80 text-inkLight hover:bg-sageLight hover:text-charcoal">
+          🖐️ 掌紋手相合參
+        </button>
+        <button onclick="switchTab('bazi')" id="tab-bazi" class="nav-btn px-4 py-2 rounded-full text-sm font-medium transition-all whitespace-nowrap bg-sand/80 text-inkLight hover:bg-sageLight hover:text-charcoal">
+          📜 四柱八字排盤
+        </button>
+        <button onclick="switchTab('elements')" id="tab-elements" class="nav-btn px-4 py-2 rounded-full text-sm font-medium transition-all whitespace-nowrap bg-sand/80 text-inkLight hover:bg-sageLight hover:text-charcoal">
+          ⚖️ 五行能量分析
+        </button>
+        <button onclick="switchTab('luck')" id="tab-luck" class="nav-btn px-4 py-2 rounded-full text-sm font-medium transition-all whitespace-nowrap bg-sand/80 text-inkLight hover:bg-sageLight hover:text-charcoal">
+          ⏳ 大運與2026流年
+        </button>
+        <button onclick="switchTab('compass')" id="tab-compass" class="nav-btn px-4 py-2 rounded-full text-sm font-medium transition-all whitespace-nowrap bg-sand/80 text-inkLight hover:bg-sageLight hover:text-charcoal">
+          🧭 羅盤格局指南
+        </button>
+        <button onclick="switchTab('oracle')" id="tab-oracle" class="nav-btn px-4 py-2 rounded-full text-sm font-medium transition-all whitespace-nowrap bg-sand/80 text-inkLight hover:bg-sageLight hover:text-charcoal">
+          🍃 每日癸水靈感籤
+        </button>
+      </nav>
+    </header>
+
+    <!-- 主內容區 Grid -->
+    <main class="space-y-8">
+
+      <!-- =========================================================
+           模組零（全新整合）：左右雙手掌紋與八字合參深度分析
+      ========================================================== -->
+      <section id="module-palm" class="module-section botanical-card rounded-3xl p-6 sm:p-8 shadow-botanical border-2 border-sage/30">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+          <div>
+            <div class="inline-flex items-center gap-2 text-xs font-semibold tracking-widest text-terracotta uppercase">
+              <span>PALMISTRY × BAZI SYNTHESIS</span>
+              <span class="px-2 py-0.5 rounded-full bg-terracottaLight text-terracotta text-[11px]">實拍掌紋專屬解析</span>
+            </div>
+            <h2 class="serif-title text-xl sm:text-2xl font-bold text-charcoal mt-1">左右雙手掌紋圖譜與八字命盤合參</h2>
+            <p class="text-xs sm:text-sm text-inkLight mt-1">
+              依您提供的左右手掌特徵繪製互動圖解：點擊掌紋線條或指丘熱點，探索先天潛能（左手）與後天實踐（右手）如何與癸水八字相互印證
+            </p>
+          </div>
+
+          <!-- 左右手切換檢視器 -->
+          <div class="inline-flex p-1.5 rounded-2xl bg-sand border border-sandDark self-start shrink-0">
+            <button id="btn-hand-right" onclick="switchHand('right')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-charcoal text-white shadow-sm transition-all flex items-center gap-1.5">
+              <span>✋</span> 後天右手（現況與執行力）
+            </button>
+            <button id="btn-hand-left" onclick="switchHand('left')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-inkLight hover:text-charcoal transition-all flex items-center gap-1.5">
+              <span>🤚</span> 先天左手（本性與潛能）
+            </button>
+          </div>
+        </div>
+
+        <!-- 互動式手相圖解與解析雙欄區 -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start mb-7">
+          
+          <!-- 左側（5欄）：互動式 SVG 掌紋圖解與熱點 -->
+          <div class="lg:col-span-5 bg-gradient-to-b from-[#F4EFE6] to-[#EDE5D6] rounded-3xl p-5 sm:p-6 border border-sandDark relative flex flex-col items-center">
+            <div class="w-full flex items-center justify-between text-xs mb-2">
+              <span id="palm-view-badge" class="px-3 py-1 rounded-full bg-white/90 text-charcoal font-semibold border border-sandDark">
+                右手掌紋圖譜 · 後天實幹印記
+              </span>
+              <span class="text-inkLight">點擊圓點查看詳解</span>
+            </div>
+
+            <!-- 精緻 SVG 掌紋圖解（支援左右手鏡像平滑切換） -->
+            <div class="w-full max-w-[310px] my-1 select-none">
+              <svg id="palm-svg" viewBox="0 0 320 390" class="w-full h-auto drop-shadow-sm overflow-visible">
+                <defs>
+                  <linearGradient id="palmSkinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#FDF9F2" />
+                    <stop offset="65%" stop-color="#F6EDE0" />
+                    <stop offset="100%" stop-color="#EADCC7" />
+                  </linearGradient>
+                  <radialGradient id="callusGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#D4A359" stop-opacity="0.55" />
+                    <stop offset="100%" stop-color="#D4A359" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+
+                <!-- 隨左右手切換鏡像翻轉的群組 -->
+                <g id="palm-geometry-group" transform="translate(0,0)">
+                  <!-- 掌形輪廓：偏長方厚實、大魚際飽滿（符合實拍照片特徵） -->
+                  <path d="M 92,368 
+                           L 88,315 
+                           C 72,290 64,255 68,215 
+                           L 66,142 C 66,128 84,128 86,142 L 90,192
+                           L 94,95 C 94,78 116,78 116,95 L 118,176
+                           L 126,72 C 126,54 150,54 150,72 L 150,172
+                           L 158,84 C 158,66 182,66 182,84 L 178,182
+                           C 192,188 205,204 212,226
+                           L 238,188 C 248,174 268,184 258,202
+                           L 226,268 C 218,295 204,322 194,368 Z" 
+                        fill="url(#palmSkinGrad)" stroke="#B8A994" stroke-width="2" stroke-linejoin="round" />
+
+                  <!-- 大魚際飽滿肌理陰影（金星丘厚實） -->
+                  <path d="M 155,215 C 185,222 206,252 196,298 C 188,325 162,336 144,332" 
+                        fill="none" stroke="#DFCBB0" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.75" />
+
+                  <!-- 指丘厚繭光暈標記（水星丘、太陽丘、土星丘實作厚繭） -->
+                  <circle cx="82" cy="196" r="14" fill="url(#callusGlow)" />
+                  <circle cx="110" cy="184" r="17" fill="url(#callusGlow)" />
+                  <circle cx="140" cy="178" r="15" fill="url(#callusGlow)" />
+
+                  <!-- 1. 感情線（天紋）：深長清晰、末端微向上彎向食指與中指間 -->
+                  <path id="line-heart" class="palm-line-path cursor-pointer" onclick="selectPalmFeature('heart')"
+                        d="M 70,214 C 102,216 134,208 164,184" 
+                        fill="none" stroke="#C07A57" stroke-width="3.2" stroke-linecap="round" />
+
+                  <!-- 2. 智慧線（人紋）：起點與生命線略連後向月丘平穩延伸 -->
+                  <path id="line-head" class="palm-line-path cursor-pointer" onclick="selectPalmFeature('head')"
+                        d="M 182,222 C 154,228 118,242 78,262" 
+                        fill="none" stroke="#5B8499" stroke-width="3.2" stroke-linecap="round" />
+
+                  <!-- 3. 生命線（地紋）：弧度開闊包覆大魚際，下方有細緻變動/旅行紋 -->
+                  <path id="line-life" class="palm-line-path cursor-pointer" onclick="selectPalmFeature('life')"
+                        d="M 184,220 C 156,238 142,276 154,328" 
+                        fill="none" stroke="#7A8B74" stroke-width="3.4" stroke-linecap="round" />
+                  <!-- 生命線外側細緻旅行/變動支紋 -->
+                  <path d="M 149,296 C 136,312 124,324 114,334" 
+                        fill="none" stroke="#7A8B74" stroke-width="1.6" stroke-dasharray="3 2" stroke-linecap="round" />
+
+                  <!-- 4. 事業線（玉柱紋）：自掌心向上貫穿至土星丘 -->
+                  <path id="line-fate" class="palm-line-path cursor-pointer" onclick="selectPalmFeature('fate')"
+                        d="M 134,336 C 135,288 138,242 140,184" 
+                        fill="none" stroke="#2D3A2E" stroke-width="2.6" stroke-linecap="round" />
+
+                  <!-- 5. 太陽線／貴人線：斜向匯入太陽丘 -->
+                  <path id="line-sun" class="palm-line-path cursor-pointer" onclick="selectPalmFeature('sun')"
+                        d="M 102,272 C 106,244 109,216 112,188" 
+                        fill="none" stroke="#D4A359" stroke-width="2.4" stroke-linecap="round" />
+                </g>
+
+                <!-- 互動熱點按鈕（不隨鏡像翻轉文字，座標會由 JS 動態同步左右手） -->
+                <g id="palm-hotspots-layer"></g>
+              </svg>
+            </div>
+
+            <!-- 掌形總評小標籤 -->
+            <div id="palm-hand-summary" class="w-full bg-white/85 rounded-2xl p-3.5 border border-sandDark/80 text-xs text-charcoal/90 leading-relaxed mt-1">
+              <!-- 由 JS 動態更新左右手總評 -->
+            </div>
+          </div>
+
+          <!-- 右側（7欄）：掌紋特徵選單與白話 × 八字印證詳解面板 -->
+          <div class="lg:col-span-7 space-y-4">
+            <!-- 六大掌紋特徵快速選擇膠囊 -->
+            <div class="flex flex-wrap gap-2" id="palm-feature-pills">
+              <!-- 由 JS 動態生成 -->
+            </div>
+
+            <!-- 當前選中的掌紋深度解析卡 -->
+            <div id="palm-feature-detail" class="bg-white/95 border border-sandDark rounded-2xl p-5 sm:p-6 shadow-sm min-h-[290px] flex flex-col justify-between">
+              <!-- 由 JS 動態更新 -->
+            </div>
+
+            <!-- 雙手對比觀察指標條 -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="bg-sageLight/60 border border-sage/25 rounded-2xl p-3.5">
+                <div class="text-[11px] font-semibold text-sage mb-0.5">實幹執行指數</div>
+                <div class="serif-title text-lg font-bold text-charcoal">94% · 厚實穩健</div>
+                <p class="text-[11px] text-inkLight mt-1">長方厚掌＋指丘實作繭，說到做到、抗壓力極強</p>
+              </div>
+              <div class="bg-waterLight/60 border border-waterBlue/25 rounded-2xl p-3.5">
+                <div class="text-[11px] font-semibold text-waterBlue mb-0.5">理智與直覺平衡</div>
+                <div class="serif-title text-lg font-bold text-charcoal">90% · 靈動深思</div>
+                <p class="text-[11px] text-inkLight mt-1">人紋平穩延伸月丘，邏輯分析與癸水直覺兼具</p>
+              </div>
+              <div class="bg-mustardLight/70 border border-mustard/35 rounded-2xl p-3.5">
+                <div class="text-[11px] font-semibold text-terracotta mb-0.5">貴人與事業提攜</div>
+                <div class="serif-title text-lg font-bold text-charcoal">88% · 玉柱貫頂</div>
+                <p class="text-[11px] text-inkLight mt-1">玉柱紋清晰直上＋太陽線匯入，專業累積迎來回報</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 掌紋 × 八字 雙軌合參總結卡 -->
+        <div class="bg-gradient-to-r from-[#2D3A2E] via-[#374638] to-[#2D3A2E] text-[#F9F6F0] rounded-2xl p-5 sm:p-7 shadow-md relative overflow-hidden">
+          <!-- 裝飾葉脈 -->
+          <svg viewBox="0 0 160 160" fill="none" class="absolute right-0 bottom-0 w-40 h-40 opacity-10 pointer-events-none">
+            <path d="M160,160 C110,120 70,70 30,10" stroke="#D4A359" stroke-width="2"/>
+            <path d="M115,115 C85,110 65,95 55,75 C80,72 102,88 115,115 Z" fill="#7A8B74"/>
+            <path d="M82,82 C85,55 100,35 120,25 C122,50 106,70 82,82 Z" fill="#7A8B74"/>
+          </svg>
+
+          <div class="flex flex-wrap items-center gap-2.5 mb-3">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-mustard text-charcoal">雙軌合參總結</span>
+            <h3 class="serif-title text-base sm:text-lg font-bold text-white">
+              掌紋「土金實幹＋玉柱貫頂」 × 八字「癸水日主＋殺印相生」深度印證
+            </h3>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm text-[#E8EFEA] leading-relaxed">
+            <div class="bg-white/10 rounded-xl p-4 border border-white/10">
+              <div class="font-bold text-mustard mb-1.5">1. 內外印證：實作力化解七殺壓力</div>
+              <p class="text-white/90">
+                八字年時雙「未土七殺」帶來高標準與責任感，而雙手厚實掌型與指根（水星、太陽、土星丘）的實作厚繭，正是您將無形壓力轉化為「親力親為、紮實落地」的最佳證明。
+              </p>
+            </div>
+            <div class="bg-white/10 rounded-xl p-4 border border-white/10">
+              <div class="font-bold text-[#A8C6B3] mb-1.5">2. 事業格局：玉柱紋呼應殺印相生</div>
+              <p class="text-white/90">
+                雙手玉柱紋自掌心直貫土星丘，且有太陽線匯入，完美對應八字「申酉金印星生助癸水、丙火正財透干」——您屬於越累積專業越有話語權的類型，中年後事業版圖更見穩固。
+              </p>
+            </div>
+            <div class="bg-white/10 rounded-xl p-4 border border-white/10">
+              <div class="font-bold text-[#E5A483] mb-1.5">3. 2026 丙午流年行動與調養建議</div>
+              <p class="text-white/90">
+                生命線下方延伸細緻變動紋，逢 2026 丙午財星旺年，易有跨界合作、出差或新專案契機。建議在全力衝刺之餘，透過手部舒緩保養、有氧流汗與親近綠意（補木火）來平衡勞心與勞力。
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           模組一：四柱八字排盤（年、月、日、時柱）
+      ========================================================== -->
+      <section id="module-bazi" class="module-section botanical-card rounded-3xl p-6 sm:p-8 shadow-botanical">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+          <div>
+            <span class="text-xs font-semibold tracking-widest text-sage uppercase">MODULE 01 · FOUR PILLARS</span>
+            <h2 class="serif-title text-xl sm:text-2xl font-bold text-charcoal mt-1">四柱八字命盤與十神解析</h2>
+          </div>
+          <p class="text-xs sm:text-sm text-inkLight">點擊下方任一命柱卡片，查看該柱人生階段與十神白話深度解讀</p>
+        </div>
+
+        <!-- 四柱卡片網格（傳統右至左排列：時、日、月、年；手機版兩兩並排，桌面版四柱並排） -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 mb-6" id="pillars-grid">
+          <!-- 由 JS 動態渲染四柱卡片 -->
+        </div>
+
+        <!-- 動態十神與人生階段解析面板 -->
+        <div id="pillar-detail-panel" class="bg-sand/65 border border-sandDark rounded-2xl p-5 sm:p-6 transition-all">
+          <!-- 由 JS 動態更新 -->
+        </div>
+      </section>
+
+      <!-- =========================================================
+           模組二：五行能量雷達圖與比例分析
+      ========================================================== -->
+      <section id="module-elements" class="module-section botanical-card rounded-3xl p-6 sm:p-8 shadow-botanical">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div>
+            <span class="text-xs font-semibold tracking-widest text-sage uppercase">MODULE 02 · FIVE ELEMENTS BALANCE</span>
+            <h2 class="serif-title text-xl sm:text-2xl font-bold text-charcoal mt-1">五行能量雷達圖與調候喜用</h2>
+          </div>
+          <!-- 切換按鈕：原局能量 vs 大運流年動態平衡 -->
+          <div class="inline-flex p-1 rounded-full bg-sand border border-sandDark self-start">
+            <button id="btn-chart-natal" onclick="updateElementChart('natal')" class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-sage text-white shadow-sm transition-all">
+              原局先天能量
+            </button>
+            <button id="btn-chart-balanced" onclick="updateElementChart('balanced')" class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium text-inkLight hover:text-charcoal transition-all">
+              喜用神動態平衡
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- 左側：雷達圖容器 -->
+          <div class="lg:col-span-5 bg-white/80 rounded-2xl p-4 sm:p-6 border border-sandDark/70 flex flex-col items-center justify-center">
+            <div class="w-full max-w-[320px] aspect-square relative">
+              <canvas id="elementsRadarChart"></canvas>
+            </div>
+            <p id="chart-caption" class="text-xs text-center text-inkLight mt-3 leading-relaxed">
+              原局呈現「金旺土重、水得令、火微木弱」之勢，需木疏土、火暖局。
+            </p>
+          </div>
+
+          <!-- 右側：五行比例條與喜用神建議 -->
+          <div class="lg:col-span-7 space-y-5">
+            <!-- 五行量化條 -->
+            <div id="elements-bars" class="space-y-3">
+              <!-- 由 JS 渲染 -->
+            </div>
+
+            <!-- 喜用神開運植物與生活建議卡片 -->
+            <div class="bg-sageLight/70 border border-sage/30 rounded-2xl p-5">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="text-lg">🌱</span>
+                <h3 class="serif-title font-bold text-charcoal text-base sm:text-lg">喜用神調候處方：木（第一用神）、火（調候暖局）、水（助身）</h3>
+              </div>
+              <p class="text-xs sm:text-sm text-charcoal/85 leading-relaxed mb-4">
+                申月癸水正值初秋，金氣肅殺且命局雙未土與己土七殺圍克，最喜<strong>「木」</strong>來疏通厚土、化殺生財（食神制殺），並以<strong>「火」</strong>溫暖金水寒氣、激發丙火正財活力。
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                <div class="bg-white/85 rounded-xl p-3 border border-sage/20">
+                  <span class="font-semibold text-sage block mb-1">🎨 開運色系</span>
+                  <span class="text-inkLight">森林綠、鼠尾草綠、暖赤陶橘、珊瑚紅、柔和木質棕</span>
+                </div>
+                <div class="bg-white/85 rounded-xl p-3 border border-sage/20">
+                  <span class="font-semibold text-terracotta block mb-1">🧭 有利方位</span>
+                  <span class="text-inkLight">正東方（木氣生發）、東南方（木火通明）、正南方（火暖金水）</span>
+                </div>
+                <div class="bg-white/85 rounded-xl p-3 border border-sage/20">
+                  <span class="font-semibold text-sage block mb-1">🪴 專屬能量植物</span>
+                  <span class="text-inkLight">琴葉榕、龜背竹、尤加利葉、迷迭香（木火兼具芳香）</span>
+                </div>
+                <div class="bg-white/85 rounded-xl p-3 border border-sage/20">
+                  <span class="font-semibold text-waterBlue block mb-1">✨ 日常調頻習慣</span>
+                  <span class="text-inkLight">晨間曬太陽補丙火、多接觸山林步道、手寫創作與有氧流汗</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           模組三：大運與 2026 丙午流年運勢時間軸
+      ========================================================== -->
+      <section id="module-luck" class="module-section botanical-card rounded-3xl p-6 sm:p-8 shadow-botanical">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+          <div>
+            <span class="text-xs font-semibold tracking-widest text-terracotta uppercase">MODULE 03 · LUCK CYCLES & 2026 FORECAST</span>
+            <h2 class="serif-title text-xl sm:text-2xl font-bold text-charcoal mt-1">十年大運軌跡與 2026 丙午流年運勢</h2>
+          </div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1 rounded-full bg-terracottaLight text-terracotta">
+            當前流年：2026 丙午年（歲次丙午 · 納音天河水）
+          </span>
+        </div>
+
+        <!-- 互動式大運時間軸 -->
+        <div class="mb-6">
+          <div class="text-xs font-medium text-inkLight mb-3">點擊各階段大運查看十年運勢重心（目前處於 2018–2027 癸巳大運）：</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5" id="dayun-timeline">
+            <!-- 由 JS 渲染 -->
+          </div>
+        </div>
+
+        <!-- 選中大運詳解框 -->
+        <div id="dayun-detail" class="bg-sand/60 border border-sandDark rounded-2xl p-5 mb-7">
+          <!-- 由 JS 渲染 -->
+        </div>
+
+        <!-- 2026 丙午流年深度解析與四季關鍵提醒 -->
+        <div class="border-t border-sandDark/80 pt-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-full bg-terracotta text-white flex items-center justify-center text-sm font-bold">丙午</span>
+              <div>
+                <h3 class="serif-title font-bold text-charcoal text-lg">2026 丙午流年運勢總論：正財坐偏財 · 財星透亮之年</h3>
+                <p class="text-xs text-inkLight">流年天干「丙火」引動月干正財，地支「午火」為日主癸水之偏財祿地，與年時雙「未土」午未六合化火土</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-terracottaLight/60 border border-terracotta/25 rounded-2xl p-4 sm:p-5 mb-5 text-xs sm:text-sm text-charcoal/90 leading-relaxed">
+            <strong>核心提醒：</strong>2026 丙午年火氣極旺，財星高照且人脈資源活絡，容易出現新的合作邀約、副業機會或財務進帳契機。然而，由於原局本身金旺水寒且雙未土七殺虎視眈眈，午未相合會暗助土勢，務必留意<strong>「財多身弱、承擔過重」</strong>的狀況——切忌同時開啟過多戰線或盲目高槓桿投資，保持「借力使力、團隊協作（比肩癸水幫身）」與規律作息，方能穩健接住財富果實。
+          </div>
+
+          <!-- 2026 四季關鍵提醒卡片 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white/90 rounded-2xl p-4 border border-sage/30 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sageLight text-sage">第一季 · 寅卯辰月</span>
+                <span class="text-xs text-inkLight">農曆1–3月</span>
+              </div>
+              <h4 class="font-bold text-charcoal text-sm mb-1.5">木氣生發 · 策劃布局期</h4>
+              <p class="text-xs text-inkLight leading-relaxed">喜用木氣進氣，食傷生財靈感湧現，適合提案、學習新技能、整理年度財務規劃，貴人運逐步升溫。</p>
+            </div>
+
+            <div class="bg-white/90 rounded-2xl p-4 border border-terracotta/30 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-terracottaLight text-terracotta">第二季 · 巳午未月</span>
+                <span class="text-xs text-inkLight">農曆4–6月</span>
+              </div>
+              <h4 class="font-bold text-charcoal text-sm mb-1.5">火炎土燥 · 穩健守成期</h4>
+              <p class="text-xs text-inkLight leading-relaxed">歲運火氣達最高峰，業務繁忙、開銷增加且易感心浮氣躁。重大簽約宜三思，注意心血管與睡眠品質。</p>
+            </div>
+
+            <div class="bg-white/90 rounded-2xl p-4 border border-mustard/40 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-mustardLight text-charcoal">第三季 · 申酉戌月</span>
+                <span class="text-xs text-inkLight">農曆7–9月</span>
+              </div>
+              <h4 class="font-bold text-charcoal text-sm mb-1.5">金水相生 · 印星回穩期</h4>
+              <p class="text-xs text-inkLight leading-relaxed">金氣進氣生助癸水元神，思緒恢復清晰冷靜，適合將上半年累積的專案收斂落地，獲得專業肯定。</p>
+            </div>
+
+            <div class="bg-white/90 rounded-2xl p-4 border border-waterBlue/30 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-waterLight text-waterBlue">第四季 · 亥子丑月</span>
+                <span class="text-xs text-inkLight">農曆10–12月</span>
+              </div>
+              <h4 class="font-bold text-charcoal text-sm mb-1.5">水火既濟 · 結算豐收期</h4>
+              <p class="text-xs text-inkLight leading-relaxed">水旺助身，子午相沖引動財庫與變動，適合年終財務盤點、斷捨離舊模式，為 2027 丁未年蓄能。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           模組四：文藝羅盤格局與性格／事業／感情／健康深度指南
+      ========================================================== -->
+      <section id="module-compass" class="module-section botanical-card rounded-3xl p-6 sm:p-8 shadow-botanical">
+        <div class="mb-6">
+          <span class="text-xs font-semibold tracking-widest text-sage uppercase">MODULE 04 · DESTINY COMPASS</span>
+          <h2 class="serif-title text-xl sm:text-2xl font-bold text-charcoal mt-1">文藝命理羅盤：四維人生深度指南</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- 互動式文藝羅盤 SVG 元件 -->
+          <div class="lg:col-span-5 flex flex-col items-center justify-center bg-sand/50 rounded-3xl p-6 border border-sandDark/80">
+            <div class="relative w-64 h-64 sm:w-72 sm:h-72 select-none">
+              <svg viewBox="0 0 300 300" class="w-full h-full drop-shadow-sm">
+                <!-- 外圈刻度 -->
+                <circle cx="150" cy="150" r="142" fill="#FFFDF9" stroke="#D8CEBE" stroke-width="1.5"/>
+                <circle cx="150" cy="150" r="128" fill="none" stroke="#6B8E78" stroke-width="0.8" stroke-dasharray="3 4"/>
+                <!-- 十字羅盤線 -->
+                <line x1="150" y1="15" x2="150" y2="285" stroke="#E6DEC8" stroke-width="1"/>
+                <line x1="15" y1="150" x2="285" y2="150" stroke="#E6DEC8" stroke-width="1"/>
+                <line x1="55" y1="55" x2="245" y2="245" stroke="#E6DEC8" stroke-width="0.8" stroke-dasharray="2 3"/>
+                <line x1="245" y1="55" x2="55" y2="245" stroke="#E6DEC8" stroke-width="0.8" stroke-dasharray="2 3"/>
+
+                <!-- 四個可點擊方位按鈕區 -->
+                <!-- 北/上：性格特質 -->
+                <g class="cursor-pointer group" onclick="selectCompass('personality')">
+                  <circle id="comp-node-personality" cx="150" cy="52" r="34" fill="#6B8E78" class="transition-all duration-300"/>
+                  <text x="150" y="49" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="600" class="serif-title">性格特質</text>
+                  <text x="150" y="65" text-anchor="middle" fill="#E8EFEA" font-size="9.5">外柔內剛</text>
+                </g>
+
+                <!-- 東/右：事業財運 -->
+                <g class="cursor-pointer group" onclick="selectCompass('career')">
+                  <circle id="comp-node-career" cx="248" cy="150" r="34" fill="#F4EFE6" stroke="#D4A359" stroke-width="1.5" class="transition-all duration-300"/>
+                  <text id="comp-text-career" x="248" y="147" text-anchor="middle" fill="#333333" font-size="13" font-weight="600" class="serif-title">事業財運</text>
+                  <text id="comp-sub-career" x="248" y="163" text-anchor="middle" fill="#66625B" font-size="9.5">殺印相生</text>
+                </g>
+
+                <!-- 南/下：感情人際 -->
+                <g class="cursor-pointer group" onclick="selectCompass('love')">
+                  <circle id="comp-node-love" cx="150" cy="248" r="34" fill="#F4EFE6" stroke="#C87D55" stroke-width="1.5" class="transition-all duration-300"/>
+                  <text id="comp-text-love" x="150" y="245" text-anchor="middle" fill="#333333" font-size="13" font-weight="600" class="serif-title">感情人際</text>
+                  <text id="comp-sub-love" x="150" y="261" text-anchor="middle" fill="#66625B" font-size="9.5">酉金桃花</text>
+                </g>
+
+                <!-- 西/左：身心調養 -->
+                <g class="cursor-pointer group" onclick="selectCompass('health')">
+                  <circle id="comp-node-health" cx="52" cy="150" r="34" fill="#F4EFE6" stroke="#5B8499" stroke-width="1.5" class="transition-all duration-300"/>
+                  <text id="comp-text-health" x="52" y="147" text-anchor="middle" fill="#333333" font-size="13" font-weight="600" class="serif-title">身心調養</text>
+                  <text id="comp-sub-health" x="52" y="163" text-anchor="middle" fill="#66625B" font-size="9.5">潤金暖水</text>
+                </g>
+
+                <!-- 中心核心：癸水太極圖騰 -->
+                <circle cx="150" cy="150" r="42" fill="#FBF9F5" stroke="#6B8E78" stroke-width="1.5"/>
+                <circle cx="150" cy="150" r="35" fill="#E6EFF3"/>
+                <text x="150" y="146" text-anchor="middle" fill="#333333" font-size="16" font-weight="700" class="serif-title">癸水</text>
+                <text x="150" y="163" text-anchor="middle" fill="#5B8499" font-size="10" font-weight="500">殺印相生</text>
+              </svg>
+            </div>
+            <p class="text-xs text-inkLight mt-3 text-center">點擊羅盤四個方位節點切換維度解析</p>
+          </div>
+
+          <!-- 右側羅盤內容解析區 -->
+          <div class="lg:col-span-7">
+            <!-- 手機版快速按鈕列 -->
+            <div class="flex flex-wrap gap-2 mb-4">
+              <button onclick="selectCompass('personality')" id="pill-comp-personality" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-sage text-white transition-all">✨ 性格特質</button>
+              <button onclick="selectCompass('career')" id="pill-comp-career" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-sand text-inkLight hover:text-charcoal transition-all">💼 事業財運</button>
+              <button onclick="selectCompass('love')" id="pill-comp-love" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-sand text-inkLight hover:text-charcoal transition-all">🌿 感情人際</button>
+              <button onclick="selectCompass('health')" id="pill-comp-health" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-sand text-inkLight hover:text-charcoal transition-all">🍵 身心調養</button>
+            </div>
+
+            <div id="compass-content-box" class="bg-white/90 border border-sandDark rounded-2xl p-6 sm:p-7 shadow-sm min-h-[270px] flex flex-col justify-between">
+              <!-- 由 JS 動態填充 -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           模組五：互動式每日能量抽籤／流日問事小工具
+      ========================================================== -->
+      <section id="module-oracle" class="module-section botanical-card rounded-3xl p-6 sm:p-8 shadow-botanical bg-gradient-to-br from-[#FFFDF9] via-[#FBF9F5] to-[#F1F5F2]">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div>
+            <span class="text-xs font-semibold tracking-widest text-sage uppercase">MODULE 05 · DAILY BOTANICAL ORACLE</span>
+            <h2 class="serif-title text-xl sm:text-2xl font-bold text-charcoal mt-1">每日癸水靈感籤 · 植物能量指引</h2>
+            <p class="text-xs sm:text-sm text-inkLight mt-1">結合日主「癸水」與喜用神「木、火」能量頻率，為程暐佑抽取今日專屬行動靈感</p>
+          </div>
+
+          <button onclick="drawOracleCard()" id="draw-oracle-btn" class="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-sage hover:bg-[#5A7B66] active:scale-[0.98] text-white font-medium text-sm sm:text-base shadow-md transition-all cursor-pointer self-start md:self-auto">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+            抽取今日癸水靈感籤
+          </button>
+        </div>
+
+        <!-- 抽籤結果展示卡片 -->
+        <div id="oracle-result-container" class="bg-white/95 border border-sage/30 rounded-2xl p-6 sm:p-7 shadow-sm relative overflow-hidden">
+          <div class="flex flex-col md:flex-row gap-6 items-start md:items-center">
+            <!-- 植物徽章插畫 -->
+            <div id="oracle-icon-box" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-sageLight border border-sage/30 flex flex-col items-center justify-center shrink-0">
+              <span id="oracle-emoji" class="text-3xl sm:text-4xl mb-1">🌿</span>
+              <span id="oracle-element-tag" class="text-[11px] font-semibold text-sage">木火生輝</span>
+            </div>
+
+            <!-- 籤文內容 -->
+            <div class="flex-1 space-y-2.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="oracle-number" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-mustardLight text-charcoal">第 01 籤 · 晨露潤木</span>
+                <span id="oracle-plant" class="text-xs text-sage font-medium">守護植物：尤加利葉 Eucalyptus</span>
+              </div>
+              <h3 id="oracle-title" class="serif-title text-lg sm:text-xl font-bold text-charcoal">
+                「靜水深流，以柔克剛；微光初綻，順勢而行。」
+              </h3>
+              <p id="oracle-advice" class="text-xs sm:text-sm text-inkLight leading-relaxed">
+                今日你的癸水直覺格外敏銳。面對繁雜的事務（七殺壓力），不必急著硬碰硬，試著像晨露滋養新芽般，用傾聽、梳理與創意提案（木氣食傷）來化解阻力。午後適合喝一杯溫熱草本茶，為自己補足丙火暖意。
+              </p>
+              <div class="pt-2 flex flex-wrap items-center gap-4 text-xs text-charcoal/80 border-t border-sandDark/60">
+                <span>🎯 <strong>今日開運行動：</strong><span id="oracle-action">整理桌面並寫下三個核心靈感</span></span>
+                <span>🎨 <strong>幸運色：</strong><span id="oracle-color">鼠尾草綠 & 暖陶橘</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="mt-12 text-center text-xs text-inkLight space-y-1.5">
+      <p class="serif-title text-charcoal/80">程暐佑 專屬八字命理與植物能量儀表板 · 辛未 丙申 癸酉 己未</p>
+      <p>本系統結合傳統子平八字格局與現代身心平衡美學，提供自我探索與生活節奏參考。</p>
+    </footer>
+  </div>
+
+  <!-- 互動邏輯腳本 -->
+  <script>
+    // =========================================================
+    // 0. 左右雙手掌紋與八字合參資料與互動邏輯
+    // =========================================================
+    const palmFeaturesData = [
+      {
+        id: 'callus',
+        name: '指丘實作厚繭',
+        shortLabel: '指丘厚繭',
+        color: '#D4A359',
+        rightCoord: { x: 112, y: 184 },
+        leftCoord: { x: 208, y: 184 },
+        badge: '水星・太陽・土星丘印記',
+        rightObs: '右手（後天執行手）的無名指（太陽丘）、中指（土星丘）與小指（水星丘）指根交界處，可見明顯且對稱的實作厚繭。代表您在日常工作、運動鍛鍊或專業操作上極度投入，習慣親力親為、用雙手打磨成果。',
+        leftObs: '左手（先天潛能手）同樣在太陽丘與水星丘下方保有厚實肌理與鍛鍊痕跡，說明您從小就不是紙上談兵的空想家，而是具備「身體記憶」與長期自律習慣的實踐者。',
+        baziLink: '呼應八字年柱「辛未」、時柱「己未」雙七殺與申酉強金——土金厚實代表極強的抗壓性、紀律感與執行魄力，能把壓力化為真實握在手中的實力。',
+        advice: '指丘長期受力也象徵凡事習慣自己扛；在 2026 丙午財旺之年，學習適度授權與團隊分工（借癸水比肩之力），能讓成果放大且減少身心耗損。'
+      },
+      {
+        id: 'fate',
+        name: '事業線（玉柱紋）',
+        shortLabel: '玉柱紋',
+        color: '#2D3A2E',
+        rightCoord: { x: 138, y: 256 },
+        leftCoord: { x: 182, y: 256 },
+        badge: '掌心直貫土星丘',
+        rightObs: '右手玉柱紋自掌心穩健向上延伸，直指中指下方的土星丘，中段線條清晰筆直。顯示您在職場上擁有明確的責任感與專業主軸，不隨波逐流，靠著一步一腳印建立不可替代性。',
+        leftObs: '左手玉柱紋起點深穩，代表先天即帶有強烈的事業心與自我期許，人生方向往往在 28 歲後（進入癸巳大運）越走越清晰。',
+        baziLink: '印證八字「殺印相生格」與月柱「丙申正財坐正印」——印星代表專業、信譽與制度，玉柱貫頂意味著您的事業成就建立在紮實的專業能力與良好口碑之上。',
+        advice: '35 歲前後正值玉柱紋中段發力期，適合深耕核心領域、考取高階認證或建立個人品牌系統。'
+      },
+      {
+        id: 'sun',
+        name: '太陽線（貴人紋）',
+        shortLabel: '太陽線',
+        color: '#D4A359',
+        rightCoord: { x: 108, y: 228 },
+        leftCoord: { x: 212, y: 228 },
+        badge: '斜向匯入無名指根',
+        rightObs: '右手無名指（太陽丘）下方可見清晰紋路向上延伸並與主線呼應，象徵在關鍵時刻總能獲得長輩、主管或合作夥伴的賞識與資源挹注，也代表良好的審美品味。',
+        leftObs: '左手太陽丘飽滿且有細紋上揚，顯示先天具備藝術直覺、人文感受力與人緣親和力，容易在專業領域中脫穎而出。',
+        baziLink: '與八字日支「酉金偏印兼桃花」、月干「丙火正財」完美契合——丙火陽光普照，讓您的才華不會被埋沒，容易因作品質感或真誠態度吸引貴人。',
+        advice: '多參與跨領域交流、公開分享專案成果（補木火表達能量），將大幅激活太陽線的貴人磁場。'
+      },
+      {
+        id: 'head',
+        name: '智慧線（人紋）',
+        shortLabel: '智慧線',
+        color: '#5B8499',
+        rightCoord: { x: 124, y: 242 },
+        leftCoord: { x: 196, y: 242 },
+        badge: '起點微連・平穩向月丘延伸',
+        rightObs: '右手智慧線起點與生命線略為相連（代表謹慎周全、三思而後行），隨後以穩健微斜的弧度向月丘延伸，兼顧務實邏輯與豐富想像力，分析問題切中要害。',
+        leftObs: '左手智慧線紋理細膩清晰，顯示天生觀察力敏銳、善於傾聽與換位思考，對心理、文化、策略規劃或系統架構有天然的領悟力。',
+        baziLink: '完全符合日主「癸水」與強旺「申酉金印星」的特質——癸水靈動善思、金水相涵則邏輯清晰冷靜，使您成為身邊人眼中最可靠的軍師與問題解決者。',
+        advice: '思考縝密是最大優勢，但有時容易想太多；養成將想法寫下來或透過運動流汗排解思慮，能讓決策更果斷。'
+      },
+      {
+        id: 'heart',
+        name: '感情線（天紋）',
+        shortLabel: '感情線',
+        color: '#C07A57',
+        rightCoord: { x: 126, y: 208 },
+        leftCoord: { x: 194, y: 208 },
+        badge: '深長清晰・末端微向上彎',
+        rightObs: '右手感情線深長無雜亂斷裂，末端微向上彎向食指與中指之間。代表您在人際與感情中重情重義、講求承諾與責任感，一旦認定便會全心付出守護。',
+        leftObs: '左手感情線弧度優雅、支線柔和，顯示內心其實非常細膩重感情，渴望精神層面的深度共鳴與彼此尊重的相處模式。',
+        baziLink: '呼應日柱「癸酉」夫妻宮坐偏印——外表沉穩內斂、不輕易把情緒掛在嘴邊，但內心對伴侶與摯友極為用心，重視質感勝過表面形式。',
+        advice: '適度練習用溫和直接的語言表達內心感謝與需求（以木氣食傷疏通金水內斂），能讓親密關係更甜蜜順暢。'
+      },
+      {
+        id: 'life',
+        name: '生命線（地紋）',
+        shortLabel: '生命線',
+        color: '#7A8B74',
+        rightCoord: { x: 150, y: 274 },
+        leftCoord: { x: 170, y: 274 },
+        badge: '弧度開闊・下方延伸變動紋',
+        rightObs: '右手生命線弧度開闊、緊密包覆飽滿的大魚際（金星丘），象徵底氣十足、精力充沛且恢復力佳；掌心下方可見細緻變動／旅行紋延伸，代表事業版圖或生活空間具備向外拓展、出差遷移的活力。',
+        leftObs: '左手生命線深長穩固，顯示先天體質根基良好，耐力與心理韌性俱佳，面對環境變化能快速適應。',
+        baziLink: '印證癸水生於申月「長生之地」——元神有源頭活水滋養，生命韌性強；變動紋亦呼應癸水流動特性與 2026 丙午年驛馬財星走動之象。',
+        advice: '大魚際飽滿代表精力旺，但八字火木偏弱，日常仍需注意規律睡眠、腰腎與腸胃保暖，避免過度熬夜透支。'
+      }
+    ];
+
+    let currentHand = 'right'; // 'right' (右手-後天) 或 'left' (左手-先天)
+    let activePalmFeatureId = 'callus';
+
+    function switchHand(hand) {
+      currentHand = hand;
+      const btnRight = document.getElementById('btn-hand-right');
+      const btnLeft = document.getElementById('btn-hand-left');
+      const badge = document.getElementById('palm-view-badge');
+      const summary = document.getElementById('palm-hand-summary');
+      const geoGroup = document.getElementById('palm-geometry-group');
+
+      if (hand === 'right') {
+        btnRight.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-charcoal text-white shadow-sm transition-all flex items-center gap-1.5';
+        btnLeft.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-inkLight hover:text-charcoal transition-all flex items-center gap-1.5';
+        badge.textContent = '右手掌紋圖譜 · 後天實幹印記';
+        geoGroup.setAttribute('transform', 'translate(0, 0)');
+        summary.innerHTML = '<strong>右手觀察重點（後天努力與現況）：</strong>掌面厚實且指根實作厚繭明顯，玉柱紋與太陽線清晰上揚，展現極強的後天執行力、專業累積與責任擔當。';
+      } else {
+        btnLeft.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-charcoal text-white shadow-sm transition-all flex items-center gap-1.5';
+        btnRight.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-inkLight hover:text-charcoal transition-all flex items-center gap-1.5';
+        badge.textContent = '左手掌紋圖譜 · 先天潛能格局';
+        geoGroup.setAttribute('transform', 'translate(320, 0) scale(-1, 1)');
+        summary.innerHTML = '<strong>左手觀察重點（先天稟賦與內心）：</strong>三大主線深長均衡、智慧線平穩伸向月丘，顯示先天思維縝密、直覺敏銳，具備「外柔內剛、深思熟慮」的癸水本性。';
+      }
+
+      renderPalmHotspots();
+      renderPalmDetail();
+    }
+
+    function selectPalmFeature(id) {
+      activePalmFeatureId = id;
+      renderPalmPills();
+      renderPalmHotspots();
+      renderPalmDetail();
+    }
+
+    function renderPalmPills() {
+      const container = document.getElementById('palm-feature-pills');
+      container.innerHTML = palmFeaturesData.map(item => {
+        const isActive = item.id === activePalmFeatureId;
+        return `
+          <button onclick="selectPalmFeature('${item.id}')"
+                  class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-all flex items-center gap-1.5 border ${isActive ? 'bg-charcoal text-white border-charcoal shadow-sm' : 'bg-white/85 text-inkLight border-sandDark hover:border-sage hover:text-charcoal'}">
+            <span class="w-2 h-2 rounded-full" style="background-color: ${item.color};"></span>
+            ${item.name}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderPalmHotspots() {
+      const layer = document.getElementById('palm-hotspots-layer');
+      // 高亮對應線條
+      ['heart', 'head', 'life', 'fate', 'sun'].forEach(lineKey => {
+        const el = document.getElementById(`line-${lineKey}`);
+        if (el) {
+          if (lineKey === activePalmFeatureId) {
+            el.classList.add('palm-line-active');
+          } else {
+            el.classList.remove('palm-line-active');
+          }
+        }
+      });
+
+      layer.innerHTML = palmFeaturesData.map(item => {
+        const coord = currentHand === 'right' ? item.rightCoord : item.leftCoord;
+        const isActive = item.id === activePalmFeatureId;
+        return `
+          <g class="cursor-pointer" onclick="selectPalmFeature('${item.id}')">
+            ${isActive ? `<circle cx="${coord.x}" cy="${coord.y}" r="14" fill="${item.color}" class="palm-hotspot-ring" />` : ''}
+            <circle cx="${coord.x}" cy="${coord.y}" r="${isActive ? 8.5 : 6.5}" 
+                    fill="${isActive ? item.color : '#FFFFFF'}" 
+                    stroke="${item.color}" stroke-width="2.5" />
+            <rect x="${coord.x - 28}" y="${coord.y - 24}" width="56" height="16" rx="8" 
+                  fill="${isActive ? '#2D3A2E' : 'rgba(255,253,249,0.92)'}" 
+                  stroke="${isActive ? '#2D3A2E' : '#D8CEBE'}" stroke-width="1" />
+            <text x="${coord.x}" y="${coord.y - 13}" text-anchor="middle" 
+                  fill="${isActive ? '#FFFFFF' : '#2D3A2E'}" font-size="9" font-weight="600">
+              ${item.shortLabel}
+            </text>
+          </g>
+        `;
+      }).join('');
+    }
+
+    function renderPalmDetail() {
+      const item = palmFeaturesData.find(f => f.id === activePalmFeatureId);
+      const container = document.getElementById('palm-feature-detail');
+      const handObs = currentHand === 'right' ? item.rightObs : item.leftObs;
+      const handTitle = currentHand === 'right' ? '右手（後天現況）掌紋觀察' : '左手（先天本性）掌紋觀察';
+
+      container.innerHTML = `
+        <div class="animate-fade-up space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sandDark/70 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-3.5 h-3.5 rounded-full shadow-sm" style="background-color: ${item.color};"></span>
+              <h3 class="serif-title text-lg sm:text-xl font-bold text-charcoal">${item.name}</h3>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-medium bg-sand text-charcoal border border-sandDark">
+              ${item.badge}
+            </span>
+          </div>
+
+          <div class="bg-sand/55 rounded-xl p-4 border border-sandDark/60">
+            <div class="text-xs font-bold text-charcoal mb-1">🖐️ ${handTitle}</div>
+            <p class="text-xs sm:text-sm text-inkLight leading-relaxed">${handObs}</p>
+          </div>
+
+          <div class="bg-sageLight/65 rounded-xl p-4 border border-sage/30">
+            <div class="text-xs font-bold text-sage mb-1">☯️ 八字命盤交叉印證</div>
+            <p class="text-xs sm:text-sm text-charcoal/90 leading-relaxed">${item.baziLink}</p>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-sandDark/60 flex items-start gap-2 text-xs text-charcoal/85">
+          <span class="text-terracotta font-bold shrink-0">💡 行動建議：</span>
+          <span>${item.advice}</span>
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // 1. 四柱八字資料與互動解析
+    // =========================================================
+    const pillarsData = [
+      {
+        id: 'hour',
+        title: '時柱 · 晚年與歸宿',
+        ageRange: '49歲以後 · 晚年／子女／內心世界',
+        gan: '己',
+        ganElement: '陰土',
+        ganTenGod: '七殺',
+        zhi: '未',
+        zhiElement: '陰土',
+        zhiTenGod: '七殺',
+        hiddenStems: [
+          { stem: '己', god: '七殺', el: '土' },
+          { stem: '丁', god: '偏財', el: '火' },
+          { stem: '乙', god: '食神', el: '木' }
+        ],
+        nayin: '天上火',
+        colorClass: 'text-mustard',
+        badgeBg: 'bg-mustardLight text-charcoal',
+        summary: '時柱干支皆為「己未七殺」，納音天上火。代表內心自我要求極高、具備危機意識與開創魄力，越到人生後期越展現專業權威與抗壓韌性。',
+        deepDive: '己土七殺透出時干，象徵你在工作細節與人生目標上不甘平庸，總有一股推動自己突破的內在張力。未土中暗藏「乙木食神」與「丁火偏財」，意味著晚年能透過專業顧問、文化創意或經驗傳承轉化壓力為實質成就；同時也提醒中年以後需學會適度放權，享受慢活。'
+      },
+      {
+        id: 'day',
+        title: '日柱 · 本命與伴侶宮',
+        ageRange: '33–48歲 · 中年／核心自我／婚姻宮',
+        gan: '癸',
+        ganElement: '陰水',
+        ganTenGod: '日主（元神）',
+        zhi: '酉',
+        zhiElement: '陰金',
+        zhiTenGod: '偏印',
+        hiddenStems: [
+          { stem: '辛', god: '偏印', el: '金' }
+        ],
+        nayin: '劍鋒金',
+        colorClass: 'text-waterBlue',
+        badgeBg: 'bg-waterLight text-waterBlue',
+        summary: '日柱「癸酉」，納音劍鋒金。日主癸水坐下酉金偏印（長生之地兼桃花星），代表聰慧靈動、直覺極強、審美出眾且具獨特個人魅力。',
+        deepDive: '癸水為雨露之水，溫潤細膩、善於觀察人心；坐下酉金純粹辛金偏印源源不斷生水，賦予你極佳的領悟力、研究精神與藝術品味。夫妻宮坐偏印與桃花，代表在親密關係中你重視靈魂共鳴與精神獨立，伴侶通常聰明有個性，彼此需要保留適當的呼吸與思考空間。'
+      },
+      {
+        id: 'month',
+        title: '月柱 · 青年與事業宮',
+        ageRange: '17–32歲 · 青年／職場發展／性格核心',
+        gan: '丙',
+        ganElement: '陽火',
+        ganTenGod: '正財',
+        zhi: '申',
+        zhiElement: '陽金',
+        zhiTenGod: '偏印（正印氣）',
+        hiddenStems: [
+          { stem: '庚', god: '正印', el: '金' },
+          { stem: '壬', god: '劫財', el: '水' },
+          { stem: '戊', god: '正官', el: '土' }
+        ],
+        nayin: '山下火',
+        colorClass: 'text-terracotta',
+        badgeBg: 'bg-terracottaLight text-terracotta',
+        summary: '月柱「丙申」，納音山下火。月令申金為癸水正印長生之源，月干透出「丙火正財」，形成「財印相映、金水相涵」的優質格局基礎。',
+        deepDive: '生於初秋申月，金氣當令生水，元神有源頭活水支撐，面對挑戰時總有貴人或專業知識作為後盾。月干丙火正財如秋日暖陽，照亮金水寒氣，代表你做事務實有責任感、重視價值回報，且具備將抽象想法轉化為商業價值或具體作品的能力。'
+      },
+      {
+        id: 'year',
+        title: '年柱 · 早年與祖蔭宮',
+        ageRange: '1–16歲 · 童年／家庭背景／根基',
+        gan: '辛',
+        ganElement: '陰金',
+        ganTenGod: '偏印',
+        zhi: '未',
+        zhiElement: '陰土',
+        zhiTenGod: '七殺',
+        hiddenStems: [
+          { stem: '己', god: '七殺', el: '土' },
+          { stem: '丁', god: '偏財', el: '火' },
+          { stem: '乙', god: '食神', el: '木' }
+        ],
+        nayin: '路旁土',
+        colorClass: 'text-sage',
+        badgeBg: 'bg-sageLight text-sage',
+        summary: '年柱「辛未」，納音路旁土。年干辛金偏印透出，年支未土七殺相生，早年即展現「殺印相生」特質，思想早熟、觀察力敏銳。',
+        deepDive: '年柱代表原生家庭與早年環境。未土七殺生辛金偏印，意味著成長過程中家庭規範或環境期待較高，但也因此培養出你獨立思考、從壓力中提煉智慧的能力。辛金如珠玉般精緻，使你從小對美感、文化、邏輯或特殊領域就擁有比同齡人更早的覺察。'
+      }
+    ];
+
+    let activePillarId = 'day';
+
+    function renderPillars() {
+      const grid = document.getElementById('pillars-grid');
+      grid.innerHTML = pillarsData.map(p => {
+        const isActive = p.id === activePillarId;
+        return `
+          <div onclick="selectPillar('${p.id}')" 
+               class="cursor-pointer rounded-2xl p-4 sm:p-5 border transition-all duration-300 bg-white/90 ${isActive ? 'pillar-active border-sage' : 'border-sandDark hover:border-sage/50'}">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold text-inkLight">${p.title.split(' · ')[0]}</span>
+              <span class="text-[11px] px-2 py-0.5 rounded-full ${p.badgeBg} font-medium">${p.nayin}</span>
+            </div>
+
+            <!-- 天干 -->
+            <div class="text-center py-2 border-b border-dashed border-sandDark">
+              <div class="text-xs font-medium text-inkLight mb-0.5">${p.ganTenGod}</div>
+              <div class="serif-title text-3xl sm:text-4xl font-bold ${p.colorClass}">${p.gan}</div>
+              <div class="text-[11px] text-inkLight mt-0.5">${p.ganElement}</div>
+            </div>
+
+            <!-- 地支 -->
+            <div class="text-center py-2.5">
+              <div class="serif-title text-3xl sm:text-4xl font-bold text-charcoal">${p.zhi}</div>
+              <div class="text-xs font-medium text-inkLight mt-0.5">${p.zhiTenGod} · ${p.zhiElement}</div>
+            </div>
+
+            <!-- 藏干標籤 -->
+            <div class="mt-2 pt-2 border-t border-sandDark/60 flex flex-wrap justify-center gap-1">
+              ${p.hiddenStems.map(h => `
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-sand text-charcoal/80">
+                  ${h.stem}(${h.god})
+                </span>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderPillarDetail();
+    }
+
+    function renderPillarDetail() {
+      const p = pillarsData.find(item => item.id === activePillarId);
+      const panel = document.getElementById('pillar-detail-panel');
+      panel.innerHTML = `
+        <div class="animate-fade-up">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-sage text-white">${p.title}</span>
+              <span class="text-xs sm:text-sm font-medium text-inkLight">${p.ageRange}</span>
+            </div>
+            <span class="text-xs font-medium text-charcoal/70">納音五行：${p.nayin}</span>
+          </div>
+          <p class="text-sm sm:text-base font-semibold text-charcoal mb-2 leading-relaxed">
+            ${p.summary}
+          </p>
+          <p class="text-xs sm:text-sm text-inkLight leading-relaxed">
+            ${p.deepDive}
+          </p>
+        </div>
+      `;
+    }
+
+    function selectPillar(id) {
+      activePillarId = id;
+      renderPillars();
+    }
+
+    // =========================================================
+    // 2. 五行能量雷達圖與比例條
+    // =========================================================
+    const elementsStats = [
+      { name: '金（印星 · 申酉辛）', natal: 92, balanced: 72, status: '極旺（當令強根）', color: '#D4A359', desc: '申月酉日辛透，智慧與原則極強，宜用水洩秀、火煉成器。' },
+      { name: '土（七殺 · 雙未己）', natal: 78, balanced: 60, status: '偏旺（壓力與責任）', color: '#A68A64', desc: '雙未土與己土透干，責任感重，最喜木來疏土化殺。' },
+      { name: '水（比劫 · 癸水壬）', natal: 64, balanced: 76, status: '得令長生（元神有根）', color: '#5B8499', desc: '癸水得申金長生與中藏壬水，外柔內剛，善於應變。' },
+      { name: '火（財星 · 丙火丁）', natal: 36, balanced: 68, status: '微弱（調候關鍵）', color: '#C87D55', desc: '丙火正財透月干、未藏丁火，為全盤暖局與財富行動力核心。' },
+      { name: '木（食傷 · 雙未乙）', natal: 22, balanced: 65, status: '最弱（第一喜用神）', color: '#6B8E78', desc: '僅雙未中微弱乙木，補木能疏土制殺、生助丙火，開啟才華變現。' }
+    ];
+
+    let radarChartInstance = null;
+
+    function renderElementBars(mode = 'natal') {
+      const container = document.getElementById('elements-bars');
+      container.innerHTML = elementsStats.map(el => {
+        const val = mode === 'natal' ? el.natal : el.balanced;
+        return `
+          <div class="bg-white/80 rounded-xl p-3 border border-sandDark/70">
+            <div class="flex items-center justify-between text-xs sm:text-sm mb-1.5">
+              <span class="font-semibold text-charcoal">${el.name}</span>
+              <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-sand text-charcoal/80">${el.status} · ${val}%</span>
+            </div>
+            <div class="w-full h-2.5 bg-sand rounded-full overflow-hidden mb-1.5">
+              <div class="h-full rounded-full transition-all duration-700" style="width: ${val}%; background-color: ${el.color};"></div>
+            </div>
+            <p class="text-[11px] sm:text-xs text-inkLight">${el.desc}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function initRadarChart() {
+      const ctx = document.getElementById('elementsRadarChart').getContext('2d');
+      radarChartInstance = new Chart(ctx, {
+        type: 'radar',
+        data: {
+          labels: ['金 (印星)', '土 (七殺)', '水 (元神)', '火 (財星)', '木 (食傷)'],
+          datasets: [{
+            label: '原局先天能量',
+            data: [92, 78, 64, 36, 22],
+            backgroundColor: 'rgba(107, 142, 120, 0.22)',
+            borderColor: '#6B8E78',
+            borderWidth: 2,
+            pointBackgroundColor: ['#D4A359', '#A68A64', '#5B8499', '#C87D55', '#6B8E78'],
+            pointBorderColor: '#FFFFFF',
+            pointRadius: 5,
+            pointHoverRadius: 7
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          scales: {
+            r: {
+              min: 0,
+              max: 100,
+              ticks: {
+                stepSize: 25,
+                display: false
+              },
+              grid: {
+                color: 'rgba(166, 138, 100, 0.2)'
+              },
+              angleLines: {
+                color: 'rgba(166, 138, 100, 0.2)'
+              },
+              pointLabels: {
+                font: {
+                  family: '"Noto Sans TC", sans-serif',
+                  size: 12,
+                  weight: '600'
+                },
+                color: '#333333'
+              }
+            }
+          },
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              backgroundColor: 'rgba(51, 51, 51, 0.92)',
+              titleFont: { family: '"Noto Serif TC", serif', size: 13 },
+              bodyFont: { family: '"Noto Sans TC", sans-serif', size: 12 },
+              padding: 10,
+              cornerRadius: 10
+            }
+          }
+        }
+      });
+    }
+
+    function updateElementChart(mode) {
+      const btnNatal = document.getElementById('btn-chart-natal');
+      const btnBalanced = document.getElementById('btn-chart-balanced');
+      const caption = document.getElementById('chart-caption');
+
+      if (mode === 'natal') {
+        btnNatal.className = 'px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-sage text-white shadow-sm transition-all';
+        btnBalanced.className = 'px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium text-inkLight hover:text-charcoal transition-all';
+        radarChartInstance.data.datasets[0].label = '原局先天能量';
+        radarChartInstance.data.datasets[0].data = [92, 78, 64, 36, 22];
+        radarChartInstance.data.datasets[0].backgroundColor = 'rgba(107, 142, 120, 0.22)';
+        radarChartInstance.data.datasets[0].borderColor = '#6B8E78';
+        caption.textContent = '原局呈現「金旺土重、水得令、火微木弱」之勢，需木疏土、火暖局。';
+      } else {
+        btnBalanced.className = 'px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-terracotta text-white shadow-sm transition-all';
+        btnNatal.className = 'px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium text-inkLight hover:text-charcoal transition-all';
+        radarChartInstance.data.datasets[0].label = '喜用神動態平衡';
+        radarChartInstance.data.datasets[0].data = [72, 60, 76, 68, 65];
+        radarChartInstance.data.datasets[0].backgroundColor = 'rgba(200, 125, 85, 0.22)';
+        radarChartInstance.data.datasets[0].borderColor = '#C87D55';
+        caption.textContent = '引入木火調候與水氣幫身後，五行流轉順暢，「殺印相生、食傷生財」格局全開。';
+      }
+      radarChartInstance.update();
+      renderElementBars(mode);
+    }
+
+    // =========================================================
+    // 3. 大運時間軸資料與互動
+    // =========================================================
+    const dayunList = [
+      {
+        year: '1998–2007',
+        age: '8–17歲',
+        pillar: '乙未',
+        tenGod: '食神 / 七殺',
+        current: false,
+        theme: '食神制殺 · 才藝萌芽與求學磨練',
+        desc: '乙木食神透干制伏未土七殺，少年時期思維活躍、富有想像力與文藝氣息，在課業與規矩中逐漸建立自己的獨立見解。'
+      },
+      {
+        year: '2008–2017',
+        age: '18–27歲',
+        pillar: '甲午',
+        tenGod: '傷官 / 偏財',
+        current: false,
+        theme: '傷官生財 · 探索自我與跨界嘗試',
+        desc: '木火喜用神大運登場！甲木傷官展現才華與表達欲，午火偏財帶來多元機會與視野拓展，是累積專業技能與人生體驗的重要十年。'
+      },
+      {
+        year: '2018–2027',
+        age: '28–37歲',
+        pillar: '癸巳',
+        tenGod: '比肩 / 正財（貴人）',
+        current: true,
+        theme: '比肩坐財官 · 合作共創與事業定錨（當前大運）',
+        desc: '天干癸水比肩助身，增強承擔力與人脈連結；地支巳火為天乙貴人兼正財祿地，與月支申金「巳申合水」，代表能透過合作夥伴、專案整合或專業顧問模式創造穩健財富。'
+      },
+      {
+        year: '2028–2037',
+        age: '38–47歲',
+        pillar: '壬辰',
+        tenGod: '劫財 / 正官',
+        current: false,
+        theme: '水庫蓄能 · 組織管理與格局升級',
+        desc: '壬水助身且申子辰水局半合，個人影響力與資源整合能力大幅提升，適合帶領團隊或建立品牌系統，留意財務分配清晰即可穩步攀升。'
+      },
+      {
+        year: '2038–2047',
+        age: '48–57歲',
+        pillar: '辛卯',
+        tenGod: '偏印 / 食神',
+        current: false,
+        theme: '卯未半合木局 · 智慧變現與創作高峰',
+        desc: '地支卯木食神強力疏通未土七殺，將前半生累積的專業與洞察力轉化為極具影響力的作品、著作或顧問事業，身心趨於自在從容。'
+      },
+      {
+        year: '2048–2057',
+        age: '58–67歲',
+        pillar: '庚寅',
+        tenGod: '正印 / 傷官',
+        current: false,
+        theme: '寅木暖局 · 傳承分享與悠然自在',
+        desc: '寅木為丙火長生之地，暗藏木火生機，晚年精神世界富足，享受生活美學與心靈交流，受人敬重。'
+      }
+    ];
+
+    let activeDayunIndex = 2; // 預設選中 2018-2027 癸巳大運
+
+    function renderDayun() {
+      const container = document.getElementById('dayun-timeline');
+      container.innerHTML = dayunList.map((d, idx) => {
+        const isSelected = idx === activeDayunIndex;
+        return `
+          <button onclick="selectDayun(${idx})"
+                  class="text-left p-3.5 rounded-2xl border transition-all relative ${isSelected ? 'bg-sage text-white border-sage shadow-md -translate-y-0.5' : 'bg-white/85 text-charcoal border-sandDark hover:border-sage/50'}">
+            ${d.current ? `<span class="absolute -top-2 right-2.5 text-[10px] font-bold px-2 py-0.5 rounded-full ${isSelected ? 'bg-mustard text-charcoal' : 'bg-terracotta text-white'}">當前大運</span>` : ''}
+            <div class="text-[11px] ${isSelected ? 'text-white/85' : 'text-inkLight'}">${d.year}</div>
+            <div class="serif-title text-xl font-bold my-0.5">${d.pillar} <span class="text-xs font-normal">(${d.age})</span></div>
+            <div class="text-[11px] truncate ${isSelected ? 'text-sageLight' : 'text-sage font-medium'}">${d.tenGod}</div>
+          </button>
+        `;
+      }).join('');
+
+      const active = dayunList[activeDayunIndex];
+      document.getElementById('dayun-detail').innerHTML = `
+        <div class="animate-fade-up">
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span class="px-3 py-0.5 rounded-full text-xs font-bold bg-charcoal text-white">${active.year} · ${active.pillar}大運</span>
+            <span class="text-sm font-bold text-sage">${active.theme}</span>
+          </div>
+          <p class="text-xs sm:text-sm text-charcoal/85 leading-relaxed">${active.desc}</p>
+        </div>
+      `;
+    }
+
+    function selectDayun(idx) {
+      activeDayunIndex = idx;
+      renderDayun();
+    }
+
+    // =========================================================
+    // 4. 文藝羅盤四維深度指南
+    // =========================================================
+    const compassData = {
+      personality: {
+        tag: '性格特質 · 癸水日主 × 殺印相生',
+        title: '外柔內剛的觀察家，兼具細膩直覺與抗壓韌性',
+        accent: 'text-sage',
+        highlights: ['思維敏銳、洞察人心', '重質感與精神共鳴', '內在自我要求高'],
+        content: '癸水如同清晨的露水與山間溪流，外表給人溫和、好相處、懂得傾聽的印象，但內心極有主見與原則（申酉金印星強旺）。由於命局具備「殺印相生」結構，你在面對突發狀況或高壓任務時，往往能比別人更快冷靜下來，抽絲剝繭找出關鍵解法。唯獨有時容易想得太深、自我檢視過嚴，適度將思緒轉化為文字、藝術或運動釋放，會讓你更加輕盈。'
+      },
+      career: {
+        tag: '事業財運 · 正財透干 × 偏印專業',
+        title: '適合顧問策劃、設計美學、科技研發與跨界整合',
+        accent: 'text-mustard',
+        highlights: ['專業深度變現', '適合幕後操盤與策劃', '木火流年迎來爆發'],
+        content: '偏印旺者具備獨特視角與深度鑽研能力，不喜歡一成不變的機械式工作；月干丙火正財透出，代表你對商業價值與成果品質有敏銳度。最適合結合「專業技術／洞察分析（金水）」與「創意美學／品牌敘事（木火）」的領域，如 UX/產品設計、策略顧問、文化創意、心理諮詢或數位科技整合。財運屬於「正財為主、專業生財」，走木火運勢時合作機會與收入顯著躍升。'
+      },
+      love: {
+        tag: '感情人際 · 日坐酉金桃花 × 丙火正財',
+        title: '重視靈魂契合與獨立空間，細水長流的深情者',
+        accent: 'text-terracotta',
+        highlights: ['日坐桃花自帶魅力', '重視精神交流與默契', '需適度表達內心感受'],
+        content: '日支酉金為桃花星兼偏印，讓你在人際中自帶一種文藝、沉靜且耐人尋味的氣質。在感情中，你不喜歡過度黏膩或失去自我的關係，最欣賞聰明、有想法、能進行深度對話的伴侶。由於偏印坐夫妻宮，偶爾在壓力大時會習慣縮回自己的小世界消化情緒，若能練習用溫和的語言（木氣食傷）向伴侶分享內心想法，感情將更加溫暖穩固。'
+      },
+      health: {
+        tag: '身心調養 · 金旺水寒 × 厚土克水',
+        title: '潤肺護腎、疏肝理氣，以溫暖律動平衡金水寒氣',
+        accent: 'text-waterBlue',
+        highlights: ['留意呼吸道與過敏', '保護腸胃脾土消化', '規律有氧排解思慮'],
+        content: '命局金氣極旺、雙未土偏重，且火木較弱，體質上容易出現「金寒水冷」或「思慮過度影響脾胃」的現象。日常保健首重呼吸道與鼻腔保濕（金）、腰腎與下肢保暖（水），以及避免生冷飲食以減輕脾胃負擔（土）。建議每週安排 2–3 次能微微出汗的有氧運動（補火）與山林健行（補木），能有效暢通氣血與睡眠品質。'
+      }
+    };
+
+    let activeCompassKey = 'personality';
+
+    function selectCompass(key) {
+      activeCompassKey = key;
+      const keys = ['personality', 'career', 'love', 'health'];
+      const activeColors = {
+        personality: '#6B8E78',
+        career: '#D4A359',
+        love: '#C87D55',
+        health: '#5B8499'
+      };
+
+      keys.forEach(k => {
+        const node = document.getElementById(`comp-node-${k}`);
+        const text = document.getElementById(`comp-text-${k}`);
+        const sub = document.getElementById(`comp-sub-${k}`);
+        const pill = document.getElementById(`pill-comp-${k}`);
+
+        if (k === key) {
+          node.setAttribute('fill', activeColors[k]);
+          if (text) text.setAttribute('fill', '#FFFFFF');
+          if (sub) sub.setAttribute('fill', '#FBF9F5');
+          pill.className = 'px-3.5 py-1.5 rounded-full text-xs font-medium bg-sage text-white shadow-sm transition-all';
+        } else {
+          node.setAttribute('fill', '#F4EFE6');
+          if (text) text.setAttribute('fill', '#333333');
+          if (sub) sub.setAttribute('fill', '#66625B');
+          pill.className = 'px-3.5 py-1.5 rounded-full text-xs font-medium bg-sand text-inkLight hover:text-charcoal transition-all';
+        }
+      });
+
+      const data = compassData[key];
+      document.getElementById('compass-content-box').innerHTML = `
+        <div class="animate-fade-up">
+          <div class="text-xs font-bold tracking-wider ${data.accent} mb-1.5">${data.tag}</div>
+          <h3 class="serif-title text-lg sm:text-xl font-bold text-charcoal mb-3">${data.title}</h3>
+          <div class="flex flex-wrap gap-2 mb-4">
+            ${data.highlights.map(h => `
+              <span class="px-2.5 py-1 rounded-lg bg-sand/80 text-xs font-medium text-charcoal border border-sandDark/70">✦ ${h}</span>
+            `).join('')}
+          </div>
+          <p class="text-xs sm:text-sm text-inkLight leading-relaxed">
+            ${data.content}
+          </p>
+        </div>
+        <div class="mt-5 pt-3 border-t border-sandDark/60 flex items-center justify-between text-xs text-inkLight">
+          <span>日主癸水 · 羅盤平衡指引</span>
+          <span class="text-sage font-medium">木火調候 · 順勢而為</span>
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // 5. 每日癸水靈感籤抽籤系統
+    // =========================================================
+    const oracleDeck = [
+      {
+        number: '第 01 籤 · 晨露潤木',
+        elementTag: '木火生輝',
+        emoji: '🌿',
+        plant: '守護植物：尤加利葉 Eucalyptus',
+        title: '「靜水深流，以柔克剛；微光初綻，順勢而行。」',
+        advice: '今日你的癸水直覺格外敏銳。面對繁雜的事務（七殺壓力），不必急著硬碰硬，試著像晨露滋養新芽般，用傾聽、梳理與創意提案（木氣食傷）來化解阻力。午後適合喝一杯溫熱草本茶，為自己補足丙火暖意。',
+        action: '整理桌面並寫下三個核心靈感',
+        color: '鼠尾草綠 & 暖陶橘'
+      },
+      {
+        number: '第 02 籤 · 暖陽映溪',
+        elementTag: '財星暖局',
+        emoji: '☀️',
+        plant: '守護植物：迷迭香 Rosemary',
+        title: '「丙火照水，思路豁然開朗；主動分享，貴人自來。」',
+        advice: '今日火氣與木氣相生，非常適合進行跨界溝通、簡報提案或與久違的朋友交流。你腦中的專業洞見只要透過溫暖而清晰的語言表達出來，就能轉化為實質的合作契機與好運。',
+        action: '主動傳訊息關心一位合作夥伴或朋友',
+        color: '赤陶橘 & 琥珀黃'
+      },
+      {
+        number: '第 03 籤 · 林間清風',
+        elementTag: '食神制殺',
+        emoji: '🪴',
+        plant: '守護植物：琴葉榕 Fiddle Leaf Fig',
+        title: '「化繁為簡，為思緒留白；步履從容，自有清風。」',
+        advice: '金印過旺時容易陷入過度分析與完美主義。今天請允許自己把節奏放慢 15%，先完成最重要的核心任務，其餘交給時間發酵。傍晚去公園或綠意步道散步，讓大自然的木氣為你疏通壓力。',
+        action: '傍晚進行 20 分鐘無手機散步',
+        color: '森林深綠 & 米白'
+      },
+      {
+        number: '第 04 籤 · 珠玉生輝',
+        elementTag: '殺印相生',
+        emoji: '✨',
+        plant: '守護植物：龜背竹 Monstera',
+        title: '「厚積薄發，專業自成光芒；穩守本心，靜待花開。」',
+        advice: '你過去累積的經驗與觀察力正在發揮作用。今日適合專注於深度研究、作品打磨或系統優化，不需隨外界喧囂起舞，你的沉穩與專業就是最強大的磁場。',
+        action: '專注完成一項延宕已久的深度任務',
+        color: '靜謐水藍 & 暖木棕'
+      },
+      {
+        number: '第 05 籤 · 橘香微醺',
+        elementTag: '木火通明',
+        emoji: '🍊',
+        plant: '守護植物：甜橙與雪松 Sweet Orange & Cedar',
+        title: '「身心溫暖，靈感如泉湧現；悅納自己，福氣自聚。」',
+        advice: '當癸水遇見溫暖的陽光，便會化作滋潤萬物的甘霖。今天適合為生活增添一點儀式感——一頓溫熱的料理、一首輕柔的爵士樂或一盞木質調香氛，都能瞬間提升你的財運與創造力頻率。',
+        action: '享用一頓溫熱營養的美食並早點休息',
+        color: '珊瑚橘 & 燕麥色'
+      }
+    ];
+
+    let currentOracleIdx = 0;
+
+    function drawOracleCard() {
+      let nextIdx;
+      do {
+        nextIdx = Math.floor(Math.random() * oracleDeck.length);
+      } while (nextIdx === currentOracleIdx && oracleDeck.length > 1);
+      currentOracleIdx = nextIdx;
+
+      const card = oracleDeck[currentOracleIdx];
+      const container = document.getElementById('oracle-result-container');
+      
+      // 觸發重新動畫
+      container.classList.remove('animate-fade-up');
+      void container.offsetWidth;
+      container.classList.add('animate-fade-up');
+
+      document.getElementById('oracle-emoji').textContent = card.emoji;
+      document.getElementById('oracle-element-tag').textContent = card.elementTag;
+      document.getElementById('oracle-number').textContent = card.number;
+      document.getElementById('oracle-plant').textContent = card.plant;
+      document.getElementById('oracle-title').textContent = card.title;
+      document.getElementById('oracle-advice').textContent = card.advice;
+      document.getElementById('oracle-action').textContent = card.action;
+      document.getElementById('oracle-color').textContent = card.color;
+    }
+
+    // =========================================================
+    // 6. 單頁式 App 導覽分頁切換
+    // =========================================================
+    function switchTab(tabName) {
+      // 更新導覽按鈕樣式
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.className = 'nav-btn px-4 py-2 rounded-full text-sm font-medium transition-all whitespace-nowrap bg-sand/80 text-inkLight hover:bg-sageLight hover:text-charcoal';
+      });
+      const activeBtn = document.getElementById(`tab-${tabName}`);
+      if (activeBtn) {
+        activeBtn.className = 'nav-btn px-4 py-2 rounded-full text-sm font-medium transition-all whitespace-nowrap bg-sage text-white shadow-sm';
+      }
+
+      // 顯示或隱藏對應模組
+      const sections = document.querySelectorAll('.module-section');
+      if (tabName === 'all') {
+        sections.forEach(sec => sec.classList.remove('hidden'));
+      } else {
+        sections.forEach(sec => {
+          if (sec.id === `module-${tabName}`) {
+            sec.classList.remove('hidden');
+            sec.classList.add('animate-fade-up');
+          } else {
+            sec.classList.add('hidden');
+          }
+        });
+      }
+    }
+
+    // =========================================================
+    // 7. 初始化所有元件
+    // =========================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderPalmPills();
+      switchHand('right');
+      renderPillars();
+      renderElementBars('natal');
+      initRadarChart();
+      renderDayun();
+      selectCompass('personality');
+    });
+  </script>
+</body>
+</html>
